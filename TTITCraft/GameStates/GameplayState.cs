@@ -16,6 +16,11 @@ public class GameplayState : IGameState
         
     }
 
+    public void GlobalUpdate(float deltaTime)
+    {
+        
+    }
+
     public void Update(float deltaTime)
     {
         Console.Write(1f / deltaTime);
@@ -26,5 +31,6 @@ public class GameplayState : IGameState
     {
         GL.Clear(ClearBufferMask.ColorBufferBit);
         
+        GL.DrawArrays(PrimitiveType.Triangles, 0, 4);
     }
 }

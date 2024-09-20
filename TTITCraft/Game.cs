@@ -12,6 +12,7 @@ public class Game : GameWindow
     
     public IGameState GameState { get; private set; }
     public float Time { get; private set; }
+    public float GlobalTime { get; private set; }
     public bool Paused { get; set; }
     
     public Game(int width, int height, string title, IGameState gameState)
@@ -43,6 +44,12 @@ public class Game : GameWindow
         base.OnUpdateFrame(e);
         
         float deltaTime = (float)e.Time;
+        
+        GlobalTime += deltaTime;
+        GameState.GlobalUpdate(deltaTime);
+        
+        if (Paused) return;
+        
         Time += deltaTime;
         GameState.Update(deltaTime);
     }
