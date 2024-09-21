@@ -3,6 +3,7 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using TTITCraft.GameStates;
+using TTITCraft.Renderers;
 
 namespace TTITCraft;
 
@@ -16,27 +17,38 @@ public class Game : GameWindow
     public bool Paused { get; set; }
     
     public Game(int width, int height, string title, IGameState gameState)
-        : base(GameWindowSettings.Default, new NativeWindowSettings())
+        : base(GameWindowSettings.Default, new NativeWindowSettings { Flags = ContextFlags.ForwardCompatible })
     {
         Title = title;
         Size = new Vector2i(width, height);
         GameState = gameState;
-        gameState.EnterState();
+        gameState.EnterState(gameState);
         Instance = this;
     }
 
     public void SwitchGameState(IGameState gameState)
     {
-        GameState.ExitState();
-        gameState.EnterState();
+        GameState.ExitState(gameState);
+        gameState.EnterState(GameState);
         GameState = gameState;
     }
 
+    TestRenderer _testRenderer = new TestRenderer();
+    
     protected override void OnLoad()
     {
         base.OnLoad();
         
         GL.ClearColor(0f, 0.5f, 0.5f, 1f);
+        
+        _testRenderer.OnLoad();
+    }
+    
+    protected override void OnUnload()
+    {
+        base.OnUnload();
+        
+        _testRenderer.OnUnload();
     }
     
     protected override void OnUpdateFrame(FrameEventArgs e)
@@ -58,6 +70,8 @@ public class Game : GameWindow
     {
         base.OnRenderFrame(e);
         
+        _testRenderer.SetTime(GlobalTime);
+        _testRenderer.OnRender();
         GameState.Draw((float)e.Time);
         
         SwapBuffers();

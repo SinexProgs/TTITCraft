@@ -2,8 +2,8 @@
 
 public interface IGameState
 {
-    public void EnterState();
-    public void ExitState();
+    public void EnterState(IGameState previousState);
+    public void ExitState(IGameState nextState);
     public void GlobalUpdate(float deltaTime);
     public void Update(float deltaTime);
     public void Draw(float deltaTime);
