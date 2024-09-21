@@ -1,4 +1,4 @@
-﻿namespace TTITCraft.World;
+﻿namespace TTITCraft.WorldRelated;
 
 public enum BlockType : byte
 {

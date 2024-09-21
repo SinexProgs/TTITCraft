@@ -1,10 +1,10 @@
 ﻿using System.Runtime.CompilerServices;
 using OpenTK.Mathematics;
 
-namespace TTITCraft.World;
+namespace TTITCraft.WorldRelated;
 
 [Serializable, InlineArray(WorldUtils.ChunkWidth * WorldUtils.ChunkHeight * WorldUtils.ChunkDepth)]
-public struct Chunk
+public partial struct Chunk
 {
     private BlockType _block;
 
@@ -24,4 +24,9 @@ public struct Chunk
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         set => this[position.X + position.Y * WorldUtils.ChunkWidth + position.Z * (WorldUtils.ChunkWidth * WorldUtils.ChunkDepth)] = value;
     }
+}
+
+public partial struct Chunk
+{
+    
 }

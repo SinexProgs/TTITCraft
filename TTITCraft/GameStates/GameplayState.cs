@@ -1,17 +1,20 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Desktop;
+using TTITCraft.WorldRelated;
 
 namespace TTITCraft.GameStates;
 
 public class GameplayState : IGameState
 {
-    public void EnterState()
+    private World _currentWorld;
+    
+    public void EnterState(IGameState previousState)
     {
         
     }
 
-    public void ExitState()
+    public void ExitState(IGameState nextState)
     {
         
     }

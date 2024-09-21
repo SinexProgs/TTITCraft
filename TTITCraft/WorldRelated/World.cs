@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using OpenTK.Mathematics;
 
-namespace TTITCraft.World;
+namespace TTITCraft.WorldRelated;
 
 [Serializable]
 public class World(int seed)
