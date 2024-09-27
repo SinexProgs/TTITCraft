@@ -2,18 +2,18 @@
 
 public static class ShaderLibrary
 {
-    public static readonly string TerrainFrag;
-    public static readonly string TerrainVert;
-
-    private const string ShadersFolder = "Shaders";
     private const string FragmentExtension = ".frag";
     private const string VertexExtension = ".vert";
     
     private const string TerrainShader = "terrain";
     
+    public static readonly string TerrainFrag;
+    public static readonly string TerrainVert;
+    
     static ShaderLibrary()
     {
-        var terrainShaderPath = Path.Combine(ShadersFolder, TerrainShader);
+        Console.WriteLine("Loading shaders...");
+        var terrainShaderPath = Path.Combine(DataManager.ShadersFolderPath, TerrainShader);
         TerrainFrag = File.ReadAllText(terrainShaderPath + FragmentExtension);
         TerrainVert = File.ReadAllText(terrainShaderPath + VertexExtension);
     }

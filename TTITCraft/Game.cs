@@ -46,9 +46,9 @@ public class Game : GameWindow
     
     protected override void OnUnload()
     {
-        base.OnUnload();
-        
         _testRenderer.OnUnload();
+        
+        base.OnUnload();
     }
     
     protected override void OnUpdateFrame(FrameEventArgs e)

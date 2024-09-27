@@ -1,6 +1,8 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Desktop;
+using OpenTK.Windowing.GraphicsLibraryFramework;
+using TTITCraft.Data;
 using TTITCraft.WorldRelated;
 
 namespace TTITCraft.GameStates;
@@ -26,14 +28,14 @@ public class GameplayState : IGameState
 
     public void Update(float deltaTime)
     {
-        Console.Write(1f / deltaTime);
-        Console.Write(" FPS \r");
+        if (Game.Instance.KeyboardState.IsKeyPressed(Keys.Space))
+        {
+            Console.WriteLine(TextureLibrary.TerrainTextureHandle);
+        }
     }
 
     public void Draw(float deltaTime)
     {
-        GL.Clear(ClearBufferMask.ColorBufferBit);
         
-        GL.DrawArrays(PrimitiveType.Triangles, 0, 4);
     }
 }

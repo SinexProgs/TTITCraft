@@ -1,19 +1,33 @@
 ﻿using OpenTK.Graphics.OpenGL4;
+using OpenTK.Mathematics;
+using TTITCraft.Data;
 
 namespace TTITCraft.Renderers;
 
 public class TestRenderer
 {
-    private readonly float[] _vertices =
-    {
-        -0.5f, -0.5f, 0.0f, // Bottom-left vertex
-        0.5f, -0.5f, 0.0f, // Bottom-right vertex
-        0.0f,  0.5f, 0.0f  // Top vertex
-    };
+    private readonly Vertex[] _vertices =
+    [
+        (0.5f, 0.5f, 0.0f, 1.0f, 1.0f), // top right
+        (0.5f, -0.5f, 0.0f, 1.0f, 0.0f), // bottom right
+        (-0.5f, -0.5f, 0.0f, 0.0f, 0.0f), // bottom left
+        (0.0f, 0.5f, 0.0f, 0.0f, 1.0f), // top left
+        
+        (0.5f, 1.0f, 0.0f, 1.0f, 1.0f), // top right
+        (0.5f, -0.0f, 0.0f, 1.0f, 0.0f), // bottom right
+        (0.0f, 0.75f, 0.0f, 0.0f, 1.0f) // top left
+    ];
+    private readonly uint[] _indices =
+    [
+        0, 1, 3,
+        1, 2, 3,
+        4, 5, 6,
+    ];
 
     private int _vertexShader;
     private int _fragmentShader;
     private int _shaderProgram;
+    private int _elementBufferObject;
     private int _vertexBufferObject;
     private int _vertexArrayObject;
 
@@ -34,24 +48,33 @@ public class TestRenderer
         GL.AttachShader(_shaderProgram, _fragmentShader);
         GL.LinkProgram(_shaderProgram);
         
-        _vertexBufferObject = GL.GenBuffer();
-        
-        GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBufferObject);
-        GL.BufferData(BufferTarget.ArrayBuffer, _vertices.Length * sizeof(float), _vertices, BufferUsageHint.StaticDraw);
-        
         _vertexArrayObject = GL.GenVertexArray();
+        GL.BindVertexArray(_vertexArrayObject);
+        
+        _vertexBufferObject = GL.GenBuffer();
+        GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBufferObject);
+        GL.BufferData(BufferTarget.ArrayBuffer, _vertices.Length * Vertex.Size, _vertices, BufferUsageHint.StaticDraw);
+        
+        _elementBufferObject = GL.GenBuffer();
+        GL.BindBuffer(BufferTarget.ElementArrayBuffer, _elementBufferObject);
+        GL.BufferData(BufferTarget.ElementArrayBuffer, _indices.Length * sizeof(uint), _indices, BufferUsageHint.StaticDraw);
         
         var positionLocation = GL.GetAttribLocation(_shaderProgram, "aPosition");
+        GL.EnableVertexAttribArray(positionLocation);
+        GL.VertexAttribPointer(positionLocation, 3, VertexAttribPointerType.Float, false, Vertex.Size, 0);
+        
+        var texCoordLocation = GL.GetAttribLocation(_shaderProgram, "aTexCoord");
+        GL.EnableVertexAttribArray(texCoordLocation);
+        GL.VertexAttribPointer(texCoordLocation, 2, VertexAttribPointerType.Float, false, Vertex.Size, Vertex.PositionSize);
+        
         _timeLocation = GL.GetUniformLocation(_shaderProgram, "time");
         
-        GL.BindVertexArray(_vertexArrayObject);
-        GL.VertexAttribPointer(positionLocation, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), 0);
-        GL.EnableVertexAttribArray(positionLocation);
+        GL.ActiveTexture(TextureUnit.Texture0);
+        GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
     }
     
     public void OnUnload()
     {
-        GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
         GL.BindVertexArray(0);
         GL.UseProgram(0);
 
@@ -64,14 +87,22 @@ public class TestRenderer
 
     public void OnRender()
     {
-        GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBufferObject);
+        GL.Clear(ClearBufferMask.ColorBufferBit);
+        
         GL.BindVertexArray(_vertexArrayObject);
+        
+        GL.ActiveTexture(TextureUnit.Texture0);
+        GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
+        
         GL.UseProgram(_shaderProgram);
-        GL.DrawArrays(PrimitiveType.Triangles, 0, 3);
+        
+        int inds = (Game.Instance.Time % 2f) < 1f ? _indices.Length : _indices.Length - 3;
+        GL.DrawElements(PrimitiveType.Triangles, inds, DrawElementsType.UnsignedInt, 0);
     }
 
     public void SetTime(float time)
     {
         GL.Uniform1(_timeLocation, time);
+        //_vertices[7] = MathF.Sin(time);
     }
 }
