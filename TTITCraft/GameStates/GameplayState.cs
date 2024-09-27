@@ -3,6 +3,7 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using TTITCraft.Data;
+using TTITCraft.Renderers;
 using TTITCraft.WorldRelated;
 
 namespace TTITCraft.GameStates;
@@ -26,12 +27,25 @@ public class GameplayState : IGameState
         
     }
 
+    Camera _camera = new Camera();
+    Vector3 _rot = Vector3.Zero;
     public void Update(float deltaTime)
     {
         if (Game.Instance.KeyboardState.IsKeyPressed(Keys.Space))
         {
             Console.WriteLine(TextureLibrary.TerrainTextureHandle);
         }
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.A)) _rot.Y -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.D)) _rot.Y += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.W)) _rot.X += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.S)) _rot.X -= 2.5f * deltaTime;
+        
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Up)) _camera.Position.Z += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Down)) _camera.Position.Z -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Left)) _camera.Position.X -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Right)) _camera.Position.X += 2.5f * deltaTime;
+        //Vector3 cameraRot = new Vector3(Random.Shared.NextSingle() * (float.Pi * 2f), Random.Shared.NextSingle() * (float.Pi * 2f), Random.Shared.NextSingle() * (float.Pi * 2f));
+        _camera.Rotation = _rot;
     }
 
     public void Draw(float deltaTime)

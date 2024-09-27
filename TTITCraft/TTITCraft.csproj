@@ -29,10 +29,9 @@
       <None Update="Data\Shaders\terrain.vert">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Data\Textures\" />
+      <None Update="Data\Textures\TerrainAtlasOg.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
 </Project>

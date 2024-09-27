@@ -32,6 +32,8 @@ public class TestRenderer
     private int _vertexArrayObject;
 
     private int _timeLocation;
+    private int _viewLocation;
+    private int _projectionLocation;
     
     public void OnLoad()
     {
@@ -68,6 +70,8 @@ public class TestRenderer
         GL.VertexAttribPointer(texCoordLocation, 2, VertexAttribPointerType.Float, false, Vertex.Size, Vertex.PositionSize);
         
         _timeLocation = GL.GetUniformLocation(_shaderProgram, "time");
+        _viewLocation = GL.GetUniformLocation(_shaderProgram, "view");
+        _projectionLocation = GL.GetUniformLocation(_shaderProgram, "projection");
         
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
@@ -93,6 +97,12 @@ public class TestRenderer
         
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
+
+        var viewMatrix = Camera.Instance.GetViewMatrix();
+        var projectionMatrix = Camera.Instance.GetProjectionMatrix();
+        
+        GL.UniformMatrix4(_viewLocation, false, ref viewMatrix);
+        GL.UniformMatrix4(_projectionLocation, false, ref projectionMatrix);
         
         GL.UseProgram(_shaderProgram);
         
