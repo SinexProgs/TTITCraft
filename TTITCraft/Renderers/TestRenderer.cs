@@ -23,6 +23,19 @@ public class TestRenderer
         1, 2, 3,
         4, 5, 6,
     ];
+    /*private readonly Vertex[] _vertices =
+    [
+        (0.0f, 0.0f, 0.0f, 0.125f, 0.5f),
+        (1.0f, 0.0f, 0.0f, 0.125f + 0.25f, 0.5f),
+        (0.0f, 1.0f, 0.0f, 0.125f + 0.5f, 0.5f),
+        (0.0f, 0.0f, 1.0f, 0.125f + 0.75f, 0.5f),
+    ];
+    private readonly uint[] _indices =
+    [
+        0, 1, 0,
+        0, 2, 0,
+        0, 3, 0,
+    ];*/
 
     private int _vertexShader;
     private int _fragmentShader;
@@ -101,13 +114,12 @@ public class TestRenderer
         var viewMatrix = Camera.Instance.GetViewMatrix();
         var projectionMatrix = Camera.Instance.GetProjectionMatrix();
         
-        GL.UniformMatrix4(_viewLocation, false, ref viewMatrix);
-        GL.UniformMatrix4(_projectionLocation, false, ref projectionMatrix);
+        GL.UniformMatrix4(_viewLocation, true, ref viewMatrix);
+        GL.UniformMatrix4(_projectionLocation, true, ref projectionMatrix);
         
         GL.UseProgram(_shaderProgram);
         
-        int inds = (Game.Instance.Time % 2f) < 1f ? _indices.Length : _indices.Length - 3;
-        GL.DrawElements(PrimitiveType.Triangles, inds, DrawElementsType.UnsignedInt, 0);
+        GL.DrawElements(PrimitiveType.Triangles, _indices.Length, DrawElementsType.UnsignedInt, 0);
     }
 
     public void SetTime(float time)

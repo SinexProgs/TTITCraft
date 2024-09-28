@@ -15,6 +15,7 @@ public class Game : GameWindow
     public float Time { get; private set; }
     public float GlobalTime { get; private set; }
     public bool Paused { get; set; }
+    public float CurrentAspectRatio { get; private set; }
     
     public Game(int width, int height, string title, IGameState gameState)
         : base(GameWindowSettings.Default, new NativeWindowSettings { Flags = ContextFlags.ForwardCompatible })
@@ -80,7 +81,7 @@ public class Game : GameWindow
     protected override void OnFramebufferResize(FramebufferResizeEventArgs e)
     {
         base.OnFramebufferResize(e);
-        
+        CurrentAspectRatio = e.Width / (float)e.Height;
         GL.Viewport(0, 0, e.Width, e.Height);
     }
 }

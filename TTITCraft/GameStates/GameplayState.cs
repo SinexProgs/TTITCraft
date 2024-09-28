@@ -35,15 +35,17 @@ public class GameplayState : IGameState
         {
             Console.WriteLine(TextureLibrary.TerrainTextureHandle);
         }
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.A)) _rot.Y -= 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.D)) _rot.Y += 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.W)) _rot.X += 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.S)) _rot.X -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Left)) _rot.Y -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Right)) _rot.Y += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Up)) _rot.X += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Down)) _rot.X -= 2.5f * deltaTime;
         
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Up)) _camera.Position.Z += 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Down)) _camera.Position.Z -= 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Left)) _camera.Position.X -= 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Right)) _camera.Position.X += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.W)) _camera.Position.Z += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.S)) _camera.Position.Z -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.A)) _camera.Position.X -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.D)) _camera.Position.X += 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Q)) _camera.Position.Y -= 2.5f * deltaTime;
+        if (Game.Instance.KeyboardState.IsKeyDown(Keys.E)) _camera.Position.Y += 2.5f * deltaTime;
         //Vector3 cameraRot = new Vector3(Random.Shared.NextSingle() * (float.Pi * 2f), Random.Shared.NextSingle() * (float.Pi * 2f), Random.Shared.NextSingle() * (float.Pi * 2f));
         _camera.Rotation = _rot;
     }
