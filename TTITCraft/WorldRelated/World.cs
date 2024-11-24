@@ -15,7 +15,7 @@ public class World(int seed)
 
     public BlockType GetBlock(int x, int y, int z)
     {
-        Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, y);
+        Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, z);
         
         if (Chunks.TryGetValue(chunkIndex, out Chunk chunk))
             return chunk.GetBlock(WorldUtils.GetChunkRelativePosition(chunkIndex, x, y, z));
@@ -24,7 +24,7 @@ public class World(int seed)
     }
     public void SetBlock(int x, int y, int z, BlockType block)
     {
-        Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, y);
+        Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, z);
         Vector3i relativePos = WorldUtils.GetChunkRelativePosition(chunkIndex, x, y, z);
 
         if (Chunks.TryGetValue(chunkIndex, out Chunk chunk))

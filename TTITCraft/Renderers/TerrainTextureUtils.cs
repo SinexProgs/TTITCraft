@@ -16,11 +16,22 @@ public static class TerrainTextureUtils
     private const float TextureUSize = (float)TextureWidth  / AtlasWidth;
     private const float TextureVSize = (float)TextureHeight / AtlasHeight;
 
-    public static (ChunkUVType u, ChunkUVType v) GetBlockUV(int textureIndex, int xOffset, int yOffset)
+    public static FaceUV GetBlockFaceUV(int textureIndex, bool randomRotation = false)
     {
-        int x = (textureIndex % TextureCountX) + xOffset;
-        int y = (textureIndex / TextureCountX) + yOffset;
+        const float bleedFixOffset = 1f / 16384f;
+        const float uSizeBleedFixed = TextureUSize - bleedFixOffset;
+        const float vSizeBleedFixed = TextureVSize - bleedFixOffset;
         
-        return ( x * TextureUSize, 1f - y * TextureVSize);
+        float x =      (textureIndex % TextureCountX) * TextureUSize;
+        float y = 1f - (textureIndex / TextureCountX) * TextureVSize;
+        
+        return new FaceUV
+        {                                                       // Y operations are flipped deliberately (-'es and variables used)
+            UV00 = new ChunkVertex.UV(x + bleedFixOffset,  y - vSizeBleedFixed),
+            UV01 = new ChunkVertex.UV(x + bleedFixOffset,  y - bleedFixOffset),
+            UV10 = new ChunkVertex.UV(x + uSizeBleedFixed, y - vSizeBleedFixed),
+            UV11 = new ChunkVertex.UV(x + uSizeBleedFixed, y - bleedFixOffset),
+            RandomRotation = randomRotation
+        };
     }
 }

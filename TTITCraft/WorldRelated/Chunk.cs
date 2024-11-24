@@ -30,8 +30,10 @@ public class Chunk
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetBlock(Vector3i pos, BlockType block) => _blockData[pos.X, pos.Y, pos.Z] = block;
 
-    public void GenerateMeshData()
+    public void GenerateMeshData(Vector2i chunkIndex)
     {
+        Vector2i chunkPos = WorldUtils.GetChunkPosition(chunkIndex);
+        
         _vertexBuffer.Clear();
         _indexBuffer.Clear();
         
@@ -46,14 +48,23 @@ public class Chunk
             BlockType blockType = _blockData[x, y, z];
             if (blockType == BlockType.Air) continue;
             
-            if (x == chunkWidth - 1 || _blockData[x + 1, y, z] == BlockType.Air) PlaceFace(x, y, z, blockType, FaceDirection.Right);
-            if (x == 0              || _blockData[x - 1, y, z] == BlockType.Air) PlaceFace(x, y, z, blockType, FaceDirection.Left);
+            if (x == chunkWidth - 1 || _blockData[x + 1, y, z] == BlockType.Air)
+                PlaceFace(x, y, z, chunkPos, blockType, FaceDirection.Right);
             
-            if (y == chunkHeight - 1 || _blockData[x, y + 1, z] == BlockType.Air) PlaceFace(x, y, z, blockType, FaceDirection.Up);
-            if (y == 0               || _blockData[x, y - 1, z] == BlockType.Air) PlaceFace(x, y, z, blockType, FaceDirection.Down);
+            if (x == 0              || _blockData[x - 1, y, z] == BlockType.Air)
+                PlaceFace(x, y, z, chunkPos, blockType, FaceDirection.Left);
             
-            if (z == chunkDepth - 1 || _blockData[x, y, z + 1] == BlockType.Air) PlaceFace(x, y, z, blockType, FaceDirection.Front);
-            if (z == 0              || _blockData[x, y, z - 1] == BlockType.Air) PlaceFace(x, y, z, blockType, FaceDirection.Back);
+            if (y == chunkHeight - 1 || _blockData[x, y + 1, z] == BlockType.Air)
+                PlaceFace(x, y, z, chunkPos, blockType, FaceDirection.Up);
+            
+            if (y == 0               || _blockData[x, y - 1, z] == BlockType.Air)
+                PlaceFace(x, y, z, chunkPos, blockType, FaceDirection.Down);
+            
+            if (z == chunkDepth - 1 || _blockData[x, y, z + 1] == BlockType.Air)
+                PlaceFace(x, y, z, chunkPos, blockType, FaceDirection.Front);
+            
+            if (z == 0              || _blockData[x, y, z - 1] == BlockType.Air)
+                PlaceFace(x, y, z, chunkPos, blockType, FaceDirection.Back);
         }
 
         if (!_meshReady)
@@ -66,48 +77,81 @@ public class Chunk
         GL.BindVertexArray(_vertexArrayObject);
         
         GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBufferObject);
-        GL.BufferData(BufferTarget.ArrayBuffer, _vertexBuffer.Count * ChunkVertex.Size, _vertexBuffer.Buffer, BufferUsageHint.DynamicDraw);
+        GL.BufferData(BufferTarget.ArrayBuffer, _vertexBuffer.Count * ChunkVertex.Size, _vertexBuffer.Buffer,
+            BufferUsageHint.DynamicDraw);
         
         GL.BindBuffer(BufferTarget.ElementArrayBuffer, _elementBufferObject);
-        GL.BufferData(BufferTarget.ElementArrayBuffer, _indexBuffer.Count * sizeof(int), _indexBuffer.Buffer, BufferUsageHint.DynamicDraw);
+        GL.BufferData(BufferTarget.ElementArrayBuffer, _indexBuffer.Count * sizeof(int), _indexBuffer.Buffer,
+            BufferUsageHint.DynamicDraw);
+        
+        GL.EnableVertexAttribArray(ChunkRenderer.VertexPositionLocation);
+        GL.VertexAttribPointer(ChunkRenderer.VertexPositionLocation, 3, VertexAttribPointerType.UnsignedShort,
+            false, ChunkVertex.Size, 0);
+        
+        GL.EnableVertexAttribArray(ChunkRenderer.TexCoordLocation);
+        GL.VertexAttribPointer(ChunkRenderer.TexCoordLocation, 2, VertexAttribPointerType.Float,
+            false, ChunkVertex.Size, ChunkVertex.PositionSize);
         
         _meshReady = true;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        void PlaceFace(int x, int y, int z, BlockType blockType, FaceDirection direction)
+        void PlaceFace(int x, int y, int z, Vector2i chunkPos, BlockType blockType, FaceDirection direction)
         {
-            int vertex1 = -1, vertex2 = -1, vertex3 = -1, vertex4 = -1;
-            int baseOffset = (int)direction & 1;
+            int  vertex1      = -1, vertex2 = -1, vertex3 = -1, vertex4 = -1;
+            int  baseOffset   = (int)direction & 1;
+            bool positiveFace = baseOffset == 1;
 
+            FaceUV faceUV = blockType.GetFaceUV(direction);
+
+            if (faceUV.RandomRotation)
+            {
+                unchecked
+                {
+                    //int seed = x + chunkPos.X + y * WorldUtils.ChunkWidth +
+                    //           (z + chunkPos.Y) * (WorldUtils.ChunkWidth * WorldUtils.ChunkHeight);
+                    //faceUV.Rotate((FaceUV.Rotation)(MathUtils.SplitMix32((uint)seed) & 3));
+                    faceUV.Rotate((FaceUV.Rotation)MathUtils.GPTRand(x + chunkPos.X, y, z + chunkPos.Y, (int)direction));
+                }
+            }
+
+            switch (direction)
+            {
+                case FaceDirection.Right:
+                case FaceDirection.Back:
+                    faceUV.FlipHorizontally(); break;
+                case FaceDirection.Up:
+                    faceUV.FlipVertically(); break;
+            }
+            
             switch (direction)
             {
                 case FaceDirection.Left:
                 case FaceDirection.Right:
                     int baseX = x + baseOffset;
-                    vertex1 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y,     z,     blockType.GetFaceUV(1, 1, direction)));
-                    vertex2 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y + 1, z,     blockType.GetFaceUV(1, 0, direction)));
-                    vertex3 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y + 1, z + 1, blockType.GetFaceUV(0, 0, direction)));
-                    vertex4 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y,     z + 1, blockType.GetFaceUV(0, 1, direction)));
+                    vertex1 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y,     z,     faceUV.UV00));
+                    vertex2 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y + 1, z,     faceUV.UV01));
+                    vertex3 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y + 1, z + 1, faceUV.UV11));
+                    vertex4 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(baseX, y,     z + 1, faceUV.UV10));
                     break;
                 case FaceDirection.Down:
                 case FaceDirection.Up:
                     int baseY = y + baseOffset;
-                    vertex1 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     baseY, z,     blockType.GetFaceUV(1, 1, direction)));
-                    vertex2 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     baseY, z + 1, blockType.GetFaceUV(1, 0, direction)));
-                    vertex3 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, baseY, z + 1, blockType.GetFaceUV(0, 0, direction)));
-                    vertex4 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, baseY, z,     blockType.GetFaceUV(0, 1, direction)));
+                    vertex1 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     baseY, z,     faceUV.UV00));
+                    vertex2 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     baseY, z + 1, faceUV.UV01));
+                    vertex3 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, baseY, z + 1, faceUV.UV11));
+                    vertex4 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, baseY, z,     faceUV.UV10));
                     break;
                 case FaceDirection.Back:
                 case FaceDirection.Front:
                     int baseZ = z + baseOffset;
-                    vertex1 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     y,     baseZ, blockType.GetFaceUV(1, 1, direction)));
-                    vertex2 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, y,     baseZ, blockType.GetFaceUV(0, 1, direction)));
-                    vertex3 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, y + 1, baseZ, blockType.GetFaceUV(0, 0, direction)));
-                    vertex4 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     y + 1, baseZ, blockType.GetFaceUV(1, 0, direction)));
+                    vertex1 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     y,     baseZ, faceUV.UV00));
+                    vertex2 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, y,     baseZ, faceUV.UV10));
+                    vertex3 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x + 1, y + 1, baseZ, faceUV.UV11));
+                    vertex4 = _vertexBuffer.AddAndGetIndex(new ChunkVertex(x,     y + 1, baseZ, faceUV.UV01));
                     break;
             }
 
-            if (baseOffset == 1)
+            if (positiveFace)
             {
                 _indexBuffer.Add(vertex1);
                 _indexBuffer.Add(vertex2);
@@ -144,16 +188,15 @@ public class Chunk
         _meshReady = false;
     }
     
-    public void RenderMesh(Vector2i chunkIndex, int positionLocation)
+    public void RenderMesh(Vector2i chunkIndex)
     {
         if (!_meshReady) return;
-        
-        GL.BindVertexArray(_vertexArrayObject);
 
         Vector2i chunkPos = WorldUtils.GetChunkPosition(chunkIndex);
         
-        GL.Uniform3(positionLocation, chunkPos.X, 0f, chunkPos.Y);
+        GL.Uniform3(ChunkRenderer.ChunkPositionLocation, chunkPos.X, 0f, chunkPos.Y);
         
+        GL.BindVertexArray(_vertexArrayObject);
         GL.DrawElements(PrimitiveType.Triangles, _indexBuffer.Count, DrawElementsType.UnsignedInt, 0);
     }
 }

@@ -23,7 +23,6 @@ public class Game : GameWindow
         Title = title;
         Size = new Vector2i(width, height);
         GameState = gameState;
-        gameState.EnterState(gameState);
         Instance = this;
     }
 
@@ -42,6 +41,8 @@ public class Game : GameWindow
         GL.ClearDepth(1f);
         
         ChunkRenderer.OnLoad();
+        
+        GameState.EnterState(GameState);
     }
     
     protected override void OnUnload()

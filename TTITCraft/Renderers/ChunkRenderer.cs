@@ -11,9 +11,12 @@ public static class ChunkRenderer
     private static int _fragmentShader;
     private static int _shaderProgram;
 
-    private static int _positionLocation;
-    private static int _viewLocation;
-    private static int _projectionLocation;
+    
+    public static int VertexPositionLocation { get; private set; }
+    public static int TexCoordLocation { get; private set; }
+    public static int ChunkPositionLocation { get; private set; }
+    public static int ViewLocation { get; private set; }
+    public static int ProjectionLocation { get; private set; }
     
     public static void OnLoad()
     {
@@ -30,17 +33,12 @@ public static class ChunkRenderer
         GL.AttachShader(_shaderProgram, _fragmentShader);
         GL.LinkProgram(_shaderProgram);
         
-        var positionLocation = GL.GetAttribLocation(_shaderProgram, "aPosition");
-        GL.EnableVertexAttribArray(positionLocation);
-        GL.VertexAttribPointer(positionLocation, 3, VertexAttribPointerType.Short, false, ChunkVertex.Size, 0);
+        VertexPositionLocation = GL.GetAttribLocation(_shaderProgram, "aPosition");
+        TexCoordLocation = GL.GetAttribLocation(_shaderProgram, "aTexCoord");
         
-        var texCoordLocation = GL.GetAttribLocation(_shaderProgram, "aTexCoord");
-        GL.EnableVertexAttribArray(texCoordLocation);
-        GL.VertexAttribPointer(texCoordLocation, 2, VertexAttribPointerType.Float, false, ChunkVertex.Size, ChunkVertex.PositionSize);
-        
-        _positionLocation = GL.GetUniformLocation(_shaderProgram, "chunkPosition");
-        _viewLocation = GL.GetUniformLocation(_shaderProgram, "view");
-        _projectionLocation = GL.GetUniformLocation(_shaderProgram, "projection");
+        ChunkPositionLocation = GL.GetUniformLocation(_shaderProgram, "chunkPosition");
+        ViewLocation = GL.GetUniformLocation(_shaderProgram, "view");
+        ProjectionLocation = GL.GetUniformLocation(_shaderProgram, "projection");
         
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
@@ -62,28 +60,28 @@ public static class ChunkRenderer
 
     public static void OnRender(World world, Camera camera)
     {
-        GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-        
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
 
         var viewMatrix       = camera.GetViewMatrix();
         var projectionMatrix = camera.GetProjectionMatrix();
         
-        GL.UniformMatrix4(_viewLocation, true, ref viewMatrix);
-        GL.UniformMatrix4(_projectionLocation, true, ref projectionMatrix);
-
-        GL.Enable(EnableCap.CullFace);
-        GL.FrontFace(FrontFaceDirection.Ccw);
-        GL.CullFace(CullFaceMode.Back);
+        Console.WriteLine(camera.Front);
         
-        GL.Enable(EnableCap.DepthTest);
-        
-        GL.UseProgram(_shaderProgram);
-        
-        foreach (var chunk in world.Chunks)
+        foreach (KeyValuePair<Vector2i, Chunk> chunk in world.Chunks)
         {
-            chunk.Value.RenderMesh(chunk.Key, _positionLocation);
+            GL.UniformMatrix4(ViewLocation, true, ref viewMatrix);
+            GL.UniformMatrix4(ProjectionLocation, true, ref projectionMatrix);
+
+            GL.Enable(EnableCap.CullFace);
+            GL.FrontFace(FrontFaceDirection.Ccw);
+            GL.CullFace(CullFaceMode.Back);
+            
+            GL.Enable(EnableCap.DepthTest);
+            
+            GL.UseProgram(_shaderProgram);
+            
+            chunk.Value.RenderMesh(chunk.Key);
         }
     }
 }

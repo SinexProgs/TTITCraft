@@ -13,9 +13,9 @@ public static class WorldUtils
     public const int ChunkDrawDistance = 3;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Vector2i GetChunkIndex(int x, int y)
+    public static Vector2i GetChunkIndex(int x, int z)
     {
-        return new Vector2i(x / ChunkWidth, y / ChunkDepth);
+        return new Vector2i(MathUtils.FloorDivide(x, ChunkWidth), MathUtils.FloorDivide(z, ChunkDepth));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -27,12 +27,12 @@ public static class WorldUtils
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3i GetChunkRelativePosition(int x, int y, int z)
     {
-        return new Vector3i(x % ChunkWidth, y % ChunkDepth, z);
+        return new Vector3i(x % ChunkWidth, y, z % ChunkDepth);
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3i GetChunkRelativePosition(Vector2i chunkIndex, int x, int y, int z)
     {
-        return new Vector3i(x - chunkIndex.X * ChunkWidth, y - chunkIndex.Y * ChunkDepth, z);
+        return new Vector3i(x - chunkIndex.X * ChunkWidth, y, z - chunkIndex.Y * ChunkDepth);
     }
 
     public static string SerializeWorld(World world)

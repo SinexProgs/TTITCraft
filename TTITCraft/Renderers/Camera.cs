@@ -4,7 +4,7 @@ namespace TTITCraft.Renderers;
 
 public class Camera
 {
-    public Vector3 Position = Vector3.UnitZ * -10f;
+    public Vector3 Position = Vector3.UnitZ * 10f;
 
     public Vector3 Rotation
     {
@@ -23,6 +23,10 @@ public class Camera
         set => _fov = MathHelper.DegreesToRadians(value);
     }
 
+    public Vector3 Front => _front;
+    public Vector3 Up    => _up;
+    public Vector3 Right => _right;
+    
     private Vector3 _rotation;
     private float _fov;
     

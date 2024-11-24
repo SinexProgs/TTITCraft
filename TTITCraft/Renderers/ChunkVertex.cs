@@ -15,11 +15,18 @@ public struct ChunkVertex(ChunkPosType x, ChunkPosType y, ChunkPosType z, ChunkU
     public ChunkUVType  U = u;
     public ChunkUVType  V = v;
 
-    public ChunkVertex(int x, int y, int z, (ChunkUVType u, ChunkUVType v) uv) :
-        this((ChunkPosType)x, (ChunkPosType)y, (ChunkPosType)z, uv.u, uv.v) {}
+    public ChunkVertex(int x, int y, int z, UV uv) :
+        this((ChunkPosType)x, (ChunkPosType)y, (ChunkPosType)z, uv.U, uv.V) {}
     
     public static implicit operator ChunkVertex((ChunkPosType x, ChunkPosType y, ChunkPosType z, ChunkUVType u, ChunkUVType v) t)
     {
         return new ChunkVertex(t.x, t.y, t.z, t.u, t.v);
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct UV(ChunkUVType u, ChunkUVType v)
+    {
+        public ChunkUVType U = u;
+        public ChunkUVType V = v;
     }
 }

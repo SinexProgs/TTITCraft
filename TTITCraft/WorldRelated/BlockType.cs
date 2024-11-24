@@ -5,35 +5,38 @@ namespace TTITCraft.WorldRelated;
 
 public enum BlockType : byte
 {
-    Air, Dirt, Grass, Stone, Log, Leaves
+    Air, Dirt, Grass, Stone, Cobblestone, Log, Leaves
 }
 
 public static class BlockTypeExtensions
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static (ChunkUVType u, ChunkUVType v) GetFaceUV(this BlockType blockType, int uOffset, int vOffset, 
-                                                                Chunk.FaceDirection faceDirection)
+    public static FaceUV GetFaceUV(this BlockType blockType, Chunk.FaceDirection faceDirection)
     {
+        //return TerrainTextureUtils.GetBlockFaceUV(7);
+        //return TerrainTextureUtils.GetBlockFaceUV(8 + (int)faceDirection, true);
         switch (blockType)
         {
             case BlockType.Dirt:
+                return TerrainTextureUtils.GetBlockFaceUV(2);
+            case BlockType.Grass:
                 switch (faceDirection)
                 {
                     case Chunk.FaceDirection.Left:
                     case Chunk.FaceDirection.Right:
                     case Chunk.FaceDirection.Back:
                     case Chunk.FaceDirection.Front:
-                        return TerrainTextureUtils.GetBlockUV(1, uOffset, vOffset);
+                        return TerrainTextureUtils.GetBlockFaceUV(1);
                     case Chunk.FaceDirection.Down:
-                        return TerrainTextureUtils.GetBlockUV(2, uOffset, vOffset);
+                        return TerrainTextureUtils.GetBlockFaceUV(2, true);
                     case Chunk.FaceDirection.Up:
-                        return TerrainTextureUtils.GetBlockUV(0, uOffset, vOffset);
+                        return TerrainTextureUtils.GetBlockFaceUV(0, true);
                 }
                 break;
-            case BlockType.Grass:
-                break;
             case BlockType.Stone:
-                break;
+                return TerrainTextureUtils.GetBlockFaceUV(4, true);
+            case BlockType.Cobblestone:
+                return TerrainTextureUtils.GetBlockFaceUV(3, true);
             case BlockType.Log:
                 break;
             case BlockType.Leaves:
