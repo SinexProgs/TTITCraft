@@ -51,9 +51,9 @@ public class Camera
     
     private void UpdateVectors()
     {
-        _front.X = -MathF.Cos(_rotation.X) * MathF.Sin(_rotation.Y);
+        _front.X = MathF.Cos(_rotation.X) * MathF.Cos(_rotation.Y);
         _front.Y = MathF.Sin(_rotation.X);
-        _front.Z = MathF.Cos(_rotation.X) * MathF.Cos(_rotation.Y);
+        _front.Z = MathF.Cos(_rotation.X) * MathF.Sin(_rotation.Y);
 
         _front = Vector3.Normalize(_front);
 

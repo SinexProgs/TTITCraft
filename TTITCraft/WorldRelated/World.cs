@@ -17,8 +17,8 @@ public class World(int seed)
     {
         Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, y);
         
-        if (Chunks.TryGetValue(chunkIndex, out var chunk))
-            return chunk[WorldUtils.GetChunkRelativePosition(chunkIndex, x, y, z)];
+        if (Chunks.TryGetValue(chunkIndex, out Chunk chunk))
+            return chunk.GetBlock(WorldUtils.GetChunkRelativePosition(chunkIndex, x, y, z));
 
         return BlockType.Air;
     }
@@ -27,7 +27,15 @@ public class World(int seed)
         Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, y);
         Vector3i relativePos = WorldUtils.GetChunkRelativePosition(chunkIndex, x, y, z);
 
-        var chunk = CollectionsMarshal.GetValueRefOrAddDefault(Chunks, chunkIndex, out _);
-        chunk[relativePos] = block;
+        if (Chunks.TryGetValue(chunkIndex, out Chunk chunk))
+        {
+            chunk.SetBlock(relativePos, block);
+        }
+        else
+        {
+            var newChunk = new Chunk();
+            newChunk.SetBlock(relativePos, block);
+            Chunks.Add(chunkIndex, newChunk);
+        }
     }
 }

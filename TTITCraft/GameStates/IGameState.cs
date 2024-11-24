@@ -6,5 +6,6 @@ public interface IGameState
     public void ExitState(IGameState nextState);
     public void GlobalUpdate(float deltaTime);
     public void Update(float deltaTime);
-    public void Draw(float deltaTime);
+    public void Render(float deltaTime);
+    public void Unload();
 }

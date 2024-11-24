@@ -10,11 +10,15 @@ namespace TTITCraft.GameStates;
 
 public class GameplayState : IGameState
 {
-    private World _currentWorld;
+    private World _currentWorld = new World();
     
     public void EnterState(IGameState previousState)
     {
-        
+        _currentWorld.SetBlock(2, 2, 2, BlockType.Dirt);
+        foreach (var chunk in _currentWorld.Chunks.Values)
+        {
+            chunk.GenerateMeshData();
+        }
     }
 
     public void ExitState(IGameState nextState)
@@ -33,7 +37,11 @@ public class GameplayState : IGameState
     {
         if (Game.Instance.KeyboardState.IsKeyPressed(Keys.Space))
         {
-            Console.WriteLine(TextureLibrary.TerrainTextureHandle);
+            _currentWorld.SetBlock(Random.Shared.Next(0, WorldUtils.ChunkWidth), Random.Shared.Next(0, 4), Random.Shared.Next(0, WorldUtils.ChunkDepth), BlockType.Dirt);
+            foreach (var chunk in _currentWorld.Chunks.Values)
+            {
+                chunk.GenerateMeshData();
+            }
         }
         if (Game.Instance.KeyboardState.IsKeyDown(Keys.Left)) _rot.Y -= 2.5f * deltaTime;
         if (Game.Instance.KeyboardState.IsKeyDown(Keys.Right)) _rot.Y += 2.5f * deltaTime;
@@ -50,8 +58,13 @@ public class GameplayState : IGameState
         _camera.Rotation = _rot;
     }
 
-    public void Draw(float deltaTime)
+    public void Render(float deltaTime)
     {
-        
+        ChunkRenderer.OnRender(_currentWorld, _camera);
+    }
+
+    public void Unload()
+    {
+        ChunkRenderer.OnUnload(_currentWorld);
     }
 }

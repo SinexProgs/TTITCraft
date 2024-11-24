@@ -5,11 +5,12 @@
         <TargetFramework>net8.0</TargetFramework>
         <!--PublishAot>true</PublishAot-->
         <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
+        <Nullable>disable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
       <PackageReference Include="OpenTK" Version="4.8.2" />
+      <PackageReference Include="SimplexNoise" Version="2.0.0" />
       <PackageReference Include="StbImageSharp" Version="2.30.15" />
     </ItemGroup>
 

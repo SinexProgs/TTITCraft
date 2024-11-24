@@ -34,20 +34,19 @@ public class Game : GameWindow
         GameState = gameState;
     }
 
-    TestRenderer _testRenderer = new TestRenderer();
-    
     protected override void OnLoad()
     {
         base.OnLoad();
         
         GL.ClearColor(0f, 0.5f, 0.5f, 1f);
+        GL.ClearDepth(1f);
         
-        _testRenderer.OnLoad();
+        ChunkRenderer.OnLoad();
     }
     
     protected override void OnUnload()
     {
-        _testRenderer.OnUnload();
+        GameState.Unload();
         
         base.OnUnload();
     }
@@ -71,9 +70,7 @@ public class Game : GameWindow
     {
         base.OnRenderFrame(e);
         
-        _testRenderer.SetTime(GlobalTime);
-        _testRenderer.OnRender();
-        GameState.Draw((float)e.Time);
+        GameState.Render((float)e.Time);
         
         SwapBuffers();
     }

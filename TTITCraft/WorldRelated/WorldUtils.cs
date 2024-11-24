@@ -13,8 +13,17 @@ public static class WorldUtils
     public const int ChunkDrawDistance = 3;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Vector2i GetChunkIndex(int x, int y) => new(x / ChunkWidth, y / ChunkDepth);
-    
+    public static Vector2i GetChunkIndex(int x, int y)
+    {
+        return new Vector2i(x / ChunkWidth, y / ChunkDepth);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector2i GetChunkPosition(Vector2i chunkIndex)
+    {
+        return new Vector2i(chunkIndex.X * ChunkWidth, chunkIndex.Y * ChunkDepth);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3i GetChunkRelativePosition(int x, int y, int z)
     {
