@@ -1,6 +1,4 @@
-﻿using TTITCraft.WorldRelated;
-
-namespace TTITCraft.Renderers;
+﻿namespace TTITCraft.Renderers.ChunkRenderer;
 
 public static class TerrainTextureUtils
 {

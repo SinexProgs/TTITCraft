@@ -6,15 +6,21 @@ public static class ShaderLibrary
     private const string VertexExtension = ".vert";
     
     private const string TerrainShader = "terrain";
+    private const string LineShader = "line";
     
-    public static readonly string TerrainFrag;
-    public static readonly string TerrainVert;
+    public static readonly string TerrainFrag, TerrainVert;
+    public static readonly string LineFrag, LineVert;
     
     static ShaderLibrary()
     {
         Console.WriteLine("Loading shaders...");
-        var terrainShaderPath = Path.Combine(DataManager.ShadersFolderPath, TerrainShader);
+        
+        string terrainShaderPath = Path.Combine(DataManager.ShadersFolderPath, TerrainShader);
         TerrainFrag = File.ReadAllText(terrainShaderPath + FragmentExtension);
         TerrainVert = File.ReadAllText(terrainShaderPath + VertexExtension);
+        
+        string lineShaderPath = Path.Combine(DataManager.ShadersFolderPath, LineShader);
+        LineFrag = File.ReadAllText(lineShaderPath + FragmentExtension);
+        LineVert = File.ReadAllText(lineShaderPath + VertexExtension);
     }
 }

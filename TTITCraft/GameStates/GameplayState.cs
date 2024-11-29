@@ -1,27 +1,46 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using TTITCraft.Data;
+using TTITCraft.Gameplay;
 using TTITCraft.Renderers;
+using TTITCraft.Renderers.ChunkRenderer;
 using TTITCraft.WorldRelated;
 
 namespace TTITCraft.GameStates;
 
 public class GameplayState : IGameState
 {
+    private Game _game;
     private World _currentWorld = new World();
+    private Player _currentPlayer;
     
-    public void EnterState(IGameState previousState)
+    public void EnterState(Game game, IGameState previousState)
     {
-        _currentWorld.SetBlock(2, 2, 2, BlockType.Dirt);
+        _game = game;
+        _currentPlayer = new Player(game, _currentWorld, new Vector3(8, 16, 8));
+        
+        //_currentWorld.SetBlock(2, 2, 2, BlockType.Dirt);
+        //for (int x = -WorldUtils.ChunkWidth; x < WorldUtils.ChunkWidth * 2; x++)
+        //for (int y = 0; y <= 4; y++)
+        //for (int z = -WorldUtils.ChunkDepth; z < WorldUtils.ChunkDepth * 2; z++)
+        for (int x = 0; x < WorldUtils.ChunkWidth; x++)
+        for (int y = 0; y <= 4 + x / 3 % 3; y++)
+        for (int z = 0; z < WorldUtils.ChunkDepth; z++)
+        {
+            BlockType block = y == 4 + x / 3 % 3 ? BlockType.Grass : BlockType.Dirt;
+            _currentWorld.SetBlock(x, y, z, block);
+        }
         foreach (KeyValuePair<Vector2i, Chunk> chunk in _currentWorld.Chunks)
         {
             chunk.Value.GenerateMeshData(chunk.Key);
         }
+        _game.CursorState = CursorState.Grabbed;
     }
 
-    public void ExitState(IGameState nextState)
+    public void ExitState(Game game, IGameState nextState)
     {
         
     }
@@ -30,15 +49,16 @@ public class GameplayState : IGameState
     {
         
     }
-
-    Camera _camera = new Camera();
-    Vector3 _rot = Vector3.Zero;
     public void Update(float deltaTime)
     {
+        deltaTime = MathF.Min(deltaTime, 0.3f);
+        
+        _currentPlayer.Update(deltaTime);
+        
         if (Game.Instance.KeyboardState.IsKeyPressed(Keys.Space))
         {
             _currentWorld.SetBlock(Random.Shared.Next(-WorldUtils.ChunkWidth, WorldUtils.ChunkWidth * 2),
-                Random.Shared.Next(0, 4), Random.Shared.Next(-WorldUtils.ChunkDepth, WorldUtils.ChunkDepth * 2),
+                Random.Shared.Next(0, 16), Random.Shared.Next(-WorldUtils.ChunkDepth, WorldUtils.ChunkDepth * 2),
                 (BlockType)Random.Shared.Next(0, 5));
             foreach (KeyValuePair<Vector2i, Chunk> chunk in _currentWorld.Chunks)
             {
@@ -47,37 +67,31 @@ public class GameplayState : IGameState
         }
         if (Game.Instance.KeyboardState.IsKeyPressed(Keys.X))
         {
-            _currentWorld.SetBlock(Random.Shared.Next(0, WorldUtils.ChunkWidth), Random.Shared.Next(0, 4),
+            _currentWorld.SetBlock(Random.Shared.Next(0, WorldUtils.ChunkWidth), Random.Shared.Next(0, 16),
                 Random.Shared.Next(0, WorldUtils.ChunkDepth), (BlockType)Random.Shared.Next(0, 5));
             foreach (KeyValuePair<Vector2i, Chunk> chunk in _currentWorld.Chunks)
             {
                 chunk.Value.GenerateMeshData(chunk.Key);
             }
         }
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Left)) _rot.Y -= 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Right)) _rot.Y += 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Up)) _rot.X += 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Down)) _rot.X -= 2.5f * deltaTime;
-        
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.W)) _camera.Position   += _camera.Front * 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.S)) _camera.Position   -= _camera.Front * 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.A)) _camera.Position   -= _camera.Right * 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.D)) _camera.Position   += _camera.Right * 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.Q)) _camera.Position.Y -= 2.5f * deltaTime;
-        if (Game.Instance.KeyboardState.IsKeyDown(Keys.E)) _camera.Position.Y += 2.5f * deltaTime;
-        //Vector3 cameraRot = new Vector3(Random.Shared.NextSingle() * (float.Pi * 2f), Random.Shared.NextSingle() * (float.Pi * 2f), Random.Shared.NextSingle() * (float.Pi * 2f));
-        _camera.Rotation = _rot;
     }
 
+    
     public void Render(float deltaTime)
     {
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
         
-        ChunkRenderer.OnRender(_currentWorld, _camera);
+        ChunkRenderer.OnRender(_currentWorld, _currentPlayer.Camera);
+        
+        LineRenderer.DrawRay(_currentPlayer.Camera, _currentPlayer.Position, Vector3.UnitX, Color4.Red);
+        LineRenderer.DrawRay(_currentPlayer.Camera, _currentPlayer.Position, Vector3.UnitY, Color4.Green);
+        LineRenderer.DrawRay(_currentPlayer.Camera, _currentPlayer.Position, Vector3.UnitZ, Color4.Blue);
     }
 
     public void Unload()
     {
         ChunkRenderer.OnUnload(_currentWorld);
+
+        _game.CursorState = CursorState.Normal;
     }
 }

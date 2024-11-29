@@ -111,11 +111,11 @@ public class TestRenderer
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture2D, TextureLibrary.TerrainTextureHandle);
 
-        var viewMatrix = Camera.Instance.GetViewMatrix();
+        /*var viewMatrix = Camera.Instance.GetViewMatrix();
         var projectionMatrix = Camera.Instance.GetProjectionMatrix();
         
         GL.UniformMatrix4(_viewLocation, true, ref viewMatrix);
-        GL.UniformMatrix4(_projectionLocation, true, ref projectionMatrix);
+        GL.UniformMatrix4(_projectionLocation, true, ref projectionMatrix);*/
         
         GL.UseProgram(_shaderProgram);
         

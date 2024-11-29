@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace TTITCraft.Renderers;
+namespace TTITCraft.Renderers.ChunkRenderer;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct ChunkVertex(ChunkPosType x, ChunkPosType y, ChunkPosType z, ChunkUVType u, ChunkUVType v)

@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using TTITCraft.Renderers;
+using TTITCraft.Renderers.ChunkRenderer;
 
 namespace TTITCraft.WorldRelated;
 
@@ -18,7 +19,7 @@ public static class BlockTypeExtensions
         switch (blockType)
         {
             case BlockType.Dirt:
-                return TerrainTextureUtils.GetBlockFaceUV(2);
+                return TerrainTextureUtils.GetBlockFaceUV(2, true);
             case BlockType.Grass:
                 switch (faceDirection)
                 {

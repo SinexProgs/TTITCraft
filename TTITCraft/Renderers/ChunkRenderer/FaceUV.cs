@@ -1,4 +1,4 @@
-﻿namespace TTITCraft.Renderers;
+﻿namespace TTITCraft.Renderers.ChunkRenderer;
 
 public struct FaceUV
 {

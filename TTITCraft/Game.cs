@@ -4,6 +4,7 @@ using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using TTITCraft.GameStates;
 using TTITCraft.Renderers;
+using TTITCraft.Renderers.ChunkRenderer;
 
 namespace TTITCraft;
 
@@ -28,8 +29,8 @@ public class Game : GameWindow
 
     public void SwitchGameState(IGameState gameState)
     {
-        GameState.ExitState(gameState);
-        gameState.EnterState(GameState);
+        GameState.ExitState(this, gameState);
+        gameState.EnterState(this, GameState);
         GameState = gameState;
     }
 
@@ -41,13 +42,15 @@ public class Game : GameWindow
         GL.ClearDepth(1f);
         
         ChunkRenderer.OnLoad();
+        LineRenderer.OnLoad();
         
-        GameState.EnterState(GameState);
+        GameState.EnterState(this, GameState);
     }
     
     protected override void OnUnload()
     {
         GameState.Unload();
+        LineRenderer.OnUnload();
         
         base.OnUnload();
     }
