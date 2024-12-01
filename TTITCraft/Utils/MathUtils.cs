@@ -28,4 +28,12 @@ public static class MathUtils
             return x;
         }
     }
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float AbsMax(float a, float b) => MathF.Abs(a) > MathF.Abs(b) ? a : b;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float AbsMin(float a, float b) => MathF.Abs(a) < MathF.Abs(b) ? a : b;
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float AbsMinBWithASign(float a, float b) => MathF.Abs(a) < MathF.Abs(b) ? a : b * MathF.Sign(a);
 }

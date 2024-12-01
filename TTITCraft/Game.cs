@@ -2,6 +2,7 @@
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
+using TTITCraft.Data;
 using TTITCraft.GameStates;
 using TTITCraft.Renderers;
 using TTITCraft.Renderers.ChunkRenderer;
@@ -51,6 +52,8 @@ public class Game : GameWindow
     {
         GameState.Unload();
         LineRenderer.OnUnload();
+        
+        ShaderLibrary.UnloadShaders();
         
         base.OnUnload();
     }

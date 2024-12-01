@@ -35,6 +35,11 @@ public static class WorldUtils
     {
         return new Vector3i(x - chunkIndex.X * ChunkWidth, y, z - chunkIndex.Y * ChunkDepth);
     }
+    
+    public static void GenerateMeshData(this (Vector2i index, Chunk chunk) tuple)
+    {
+        tuple.chunk.GenerateMeshData(tuple.index);
+    }
 
     public static string SerializeWorld(World world)
     {

@@ -7,6 +7,7 @@ using TTITCraft.Data;
 using TTITCraft.Gameplay;
 using TTITCraft.Renderers;
 using TTITCraft.Renderers.ChunkRenderer;
+using TTITCraft.Utils;
 using TTITCraft.WorldRelated;
 
 namespace TTITCraft.GameStates;
@@ -27,11 +28,14 @@ public class GameplayState : IGameState
         //for (int y = 0; y <= 4; y++)
         //for (int z = -WorldUtils.ChunkDepth; z < WorldUtils.ChunkDepth * 2; z++)
         for (int x = 0; x < WorldUtils.ChunkWidth; x++)
-        for (int y = 0; y <= 4 + x / 3 % 3; y++)
         for (int z = 0; z < WorldUtils.ChunkDepth; z++)
         {
-            BlockType block = y == 4 + x / 3 % 3 ? BlockType.Grass : BlockType.Dirt;
-            _currentWorld.SetBlock(x, y, z, block);
+            int height = (int)MathF.Round(4f + (MathF.Sin(x * MathF.PI / 6f) * MathF.Sin(z * MathF.PI / 6f)) * 2f);
+            for (int y = 0; y <= height; y++)
+            {
+                BlockType block = y == height ? BlockType.Grass : BlockType.Dirt;
+                _currentWorld.SetBlock(x, y, z, block);
+            }
         }
         foreach (KeyValuePair<Vector2i, Chunk> chunk in _currentWorld.Chunks)
         {
@@ -49,30 +53,27 @@ public class GameplayState : IGameState
     {
         
     }
+
+    private float _timeScale = 1f;
     public void Update(float deltaTime)
     {
-        deltaTime = MathF.Min(deltaTime, 0.3f);
+        if (_game.KeyboardState.IsKeyPressed(Keys.Z)) _timeScale = _timeScale == 1f ? 0.25f : 1f;
+        
+        deltaTime = MathF.Min(deltaTime, 0.3f) * _timeScale;
         
         _currentPlayer.Update(deltaTime);
-        
+            
+            
         if (Game.Instance.KeyboardState.IsKeyPressed(Keys.Space))
         {
             _currentWorld.SetBlock(Random.Shared.Next(-WorldUtils.ChunkWidth, WorldUtils.ChunkWidth * 2),
                 Random.Shared.Next(0, 16), Random.Shared.Next(-WorldUtils.ChunkDepth, WorldUtils.ChunkDepth * 2),
-                (BlockType)Random.Shared.Next(0, 5));
-            foreach (KeyValuePair<Vector2i, Chunk> chunk in _currentWorld.Chunks)
-            {
-                chunk.Value.GenerateMeshData(chunk.Key);
-            }
+                (BlockType)Random.Shared.Next(0, 5)).GenerateMeshData();
         }
         if (Game.Instance.KeyboardState.IsKeyPressed(Keys.X))
         {
             _currentWorld.SetBlock(Random.Shared.Next(0, WorldUtils.ChunkWidth), Random.Shared.Next(0, 16),
-                Random.Shared.Next(0, WorldUtils.ChunkDepth), (BlockType)Random.Shared.Next(0, 5));
-            foreach (KeyValuePair<Vector2i, Chunk> chunk in _currentWorld.Chunks)
-            {
-                chunk.Value.GenerateMeshData(chunk.Key);
-            }
+                Random.Shared.Next(0, WorldUtils.ChunkDepth), (BlockType)Random.Shared.Next(0, 5)).GenerateMeshData();
         }
     }
 
@@ -82,10 +83,13 @@ public class GameplayState : IGameState
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
         
         ChunkRenderer.OnRender(_currentWorld, _currentPlayer.Camera);
+
+        Vector3 axesPos = _currentPlayer.Camera.Position + -_currentPlayer.Camera.Front * 3f;
+        LineRenderer.DrawRay(_currentPlayer.Camera, axesPos, Vector3.UnitX, Color4.Red,  false);
+        LineRenderer.DrawRay(_currentPlayer.Camera, axesPos, Vector3.UnitY, Color4.Lime, false);
+        LineRenderer.DrawRay(_currentPlayer.Camera, axesPos, Vector3.UnitZ, Color4.Blue, false);
         
-        LineRenderer.DrawRay(_currentPlayer.Camera, _currentPlayer.Position, Vector3.UnitX, Color4.Red);
-        LineRenderer.DrawRay(_currentPlayer.Camera, _currentPlayer.Position, Vector3.UnitY, Color4.Green);
-        LineRenderer.DrawRay(_currentPlayer.Camera, _currentPlayer.Position, Vector3.UnitZ, Color4.Blue);
+        _currentPlayer.DrawBox();
     }
 
     public void Unload()

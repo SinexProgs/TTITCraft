@@ -1,6 +1,8 @@
 ﻿using System.Runtime.InteropServices;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using OpenTK.Windowing.GraphicsLibraryFramework;
+using TTITCraft.Data;
 
 namespace TTITCraft.Renderers;
 
@@ -8,9 +10,6 @@ public static class LineRenderer
 {
     private static readonly LineVertex[] Vertices = new LineVertex[2];
 
-    private static int _vertexShader;
-    private static int _fragmentShader;
-    private static int _shaderProgram;
     private static int _vertexBufferObject;
     private static int _vertexArrayObject;
 
@@ -22,60 +21,22 @@ public static class LineRenderer
     
     public static void OnLoad()
     {
-        _vertexShader = GL.CreateShader(ShaderType.VertexShader);
-        GL.ShaderSource(_vertexShader, ShaderLibrary.LineVert);
-        GL.CompileShader(_vertexShader);
-        GL.GetShader(_vertexShader, ShaderParameter.CompileStatus, out var code);
-        if (code != (int)All.True)
-        {
-            // We can use `GL.GetShaderInfoLog(shader)` to get information about the error.
-            var infoLog = GL.GetShaderInfoLog(_vertexShader);
-            throw new Exception($"Error occurred whilst compiling Shader({_vertexShader}).\n\n{infoLog}");
-        }
-
-        _fragmentShader = GL.CreateShader(ShaderType.FragmentShader);
-        GL.ShaderSource(_fragmentShader, ShaderLibrary.LineFrag);
-        GL.CompileShader(_fragmentShader);
-        GL.GetShader(_fragmentShader, ShaderParameter.CompileStatus, out var code2);
-        if (code2 != (int)All.True)
-        {
-            // We can use `GL.GetShaderInfoLog(shader)` to get information about the error.
-            var infoLog = GL.GetShaderInfoLog(_fragmentShader);
-            throw new Exception($"Error occurred whilst compiling Shader({_fragmentShader}).\n\n{infoLog}");
-        }
-
-        _shaderProgram = GL.CreateProgram();
-        GL.AttachShader(_shaderProgram, _vertexShader);
-        GL.AttachShader(_shaderProgram, _fragmentShader);
-        GL.LinkProgram(_shaderProgram);
-        GL.GetProgram(_shaderProgram, GetProgramParameterName.LinkStatus, out var code3);
-        if (code3 != (int)All.True)
-        {
-            // We can use `GL.GetProgramInfoLog(program)` to get information about the error.
-            throw new Exception($"Error occurred whilst linking Program({_shaderProgram})");
-        }
-        
-        GL.DetachShader(_shaderProgram, _vertexShader);
-        GL.DetachShader(_shaderProgram, _fragmentShader);
-        GL.DeleteShader(_vertexShader);
-        GL.DeleteShader(_fragmentShader);
-        
         _vertexArrayObject = GL.GenVertexArray();
         GL.BindVertexArray(_vertexArrayObject);
         
         _vertexBufferObject = GL.GenBuffer();
         GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBufferObject);
         
-        _positionLocation = GL.GetAttribLocation(_shaderProgram, "aPosition");
+        _positionLocation = GL.GetAttribLocation(ShaderLibrary.LineProgram, "aPosition");
         GL.EnableVertexAttribArray(_positionLocation);
         GL.VertexAttribPointer(_positionLocation, 3, VertexAttribPointerType.Float, false, LineVertex.Size, 0);
         
-        _colorLocation = GL.GetAttribLocation(_shaderProgram, "aColor");
+        _colorLocation = GL.GetAttribLocation(ShaderLibrary.LineProgram, "aColor");
         GL.EnableVertexAttribArray(_colorLocation);
         GL.VertexAttribPointer(_colorLocation, 4, VertexAttribPointerType.Float, false, LineVertex.Size, LineVertex.PositionSize);
         
-        _viewLocation = GL.GetUniformLocation(_shaderProgram, "view");
-        _projectionLocation = GL.GetUniformLocation(_shaderProgram, "projection");
+        _viewLocation       = GL.GetUniformLocation(ShaderLibrary.LineProgram, "view");
+        _projectionLocation = GL.GetUniformLocation(ShaderLibrary.LineProgram, "projection");
     }
     
     public static void OnUnload()
@@ -85,7 +46,6 @@ public static class LineRenderer
 
         GL.DeleteBuffer(_vertexBufferObject);
         GL.DeleteVertexArray(_vertexArrayObject);
-        GL.DeleteProgram(_shaderProgram);
     }
 
     public static void DrawLine(
@@ -105,7 +65,7 @@ public static class LineRenderer
         GL.BindBuffer(BufferTarget.ArrayBuffer, _vertexBufferObject);
         GL.BufferData(BufferTarget.ArrayBuffer, 2 * LineVertex.Size, Vertices, BufferUsageHint.DynamicDraw);
 
-        GL.UseProgram(_shaderProgram);
+        GL.UseProgram(ShaderLibrary.LineProgram);
 
         var viewMatrix = camera.GetViewMatrix();
         var projectionMatrix = camera.GetProjectionMatrix();
@@ -113,7 +73,7 @@ public static class LineRenderer
         GL.UniformMatrix4(_viewLocation, true, ref viewMatrix);
         GL.UniformMatrix4(_projectionLocation, true, ref projectionMatrix);
         
-        if (startColor.A >= 1f || endColor.A >= 1f) transparent = false;
+        if (startColor.A >= 1f && endColor.A >= 1f) transparent = false;
 
         if (depthTest) 
             GL.Enable(EnableCap.DepthTest);
@@ -122,13 +82,13 @@ public static class LineRenderer
         
         if (transparent)
         {
-            //GL.Enable(EnableCap.Blend);
+            GL.Enable(EnableCap.Blend);
             GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
         }
         else
             GL.Disable(EnableCap.Blend);
         
-        GL.DrawArrays(PrimitiveType.LineLoop, 0, 2);
+        GL.DrawArrays(PrimitiveType.Lines, 0, 2);
     }
     public static void DrawLine(
         Camera camera,

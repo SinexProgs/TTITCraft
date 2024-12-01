@@ -23,9 +23,9 @@ public class World(int seed)
 
         return BlockType.Air;
     }
-    public void SetBlock(Vector3i position, BlockType block, bool regenerateChunk = true) =>
+    public (Vector2i index, Chunk chunk) SetBlock(Vector3i position, BlockType block, bool regenerateChunk = true) =>
         SetBlock(position.X, position.Y, position.Z, block, regenerateChunk);
-    public void SetBlock(int x, int y, int z, BlockType block, bool regenerateChunk = true)
+    public (Vector2i index, Chunk chunk) SetBlock(int x, int y, int z, BlockType block, bool regenerateChunk = true)
     {
         Vector2i chunkIndex = WorldUtils.GetChunkIndex(x, z);
         Vector3i relativePos = WorldUtils.GetChunkRelativePosition(chunkIndex, x, y, z);
@@ -34,12 +34,14 @@ public class World(int seed)
         {
             chunk.SetBlock(relativePos, block);
             if (regenerateChunk) chunk.GenerateMeshData(chunkIndex);
+            return (chunkIndex, chunk);
         }
         else
         {
             var newChunk = new Chunk();
             newChunk.SetBlock(relativePos, block);
             Chunks.Add(chunkIndex, newChunk);
+            return (chunkIndex, newChunk);
         }
     }
 }

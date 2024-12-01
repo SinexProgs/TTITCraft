@@ -51,11 +51,11 @@ public class TestRenderer
     public void OnLoad()
     {
         _vertexShader = GL.CreateShader(ShaderType.VertexShader);
-        GL.ShaderSource(_vertexShader, ShaderLibrary.TerrainVert);
+        //GL.ShaderSource(_vertexShader, ShaderLibrary.TerrainVert);
         GL.CompileShader(_vertexShader);
 
         _fragmentShader = GL.CreateShader(ShaderType.FragmentShader);
-        GL.ShaderSource(_fragmentShader, ShaderLibrary.TerrainFrag);
+        //GL.ShaderSource(_fragmentShader, ShaderLibrary.TerrainFrag);
         GL.CompileShader(_fragmentShader);
 
         _shaderProgram = GL.CreateProgram();

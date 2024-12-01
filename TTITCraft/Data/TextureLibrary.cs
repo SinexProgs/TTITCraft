@@ -12,12 +12,13 @@ public static class TextureLibrary
     static TextureLibrary()
     {
         Console.WriteLine("Loading textures...");
-        TerrainTextureHandle = GL.GenTexture();
-        LoadTexture(Path.Combine(DataManager.TexturesFolderPath, TerrainAtlasName), TerrainTextureHandle);
+        LoadTexture(Path.Combine(DataManager.TexturesFolderPath, TerrainAtlasName), out TerrainTextureHandle);
     }
 
-    private static void LoadTexture(string path, int handle)
+    private static void LoadTexture(string path, out int handle)
     {
+        handle = GL.GenTexture();
+        
         GL.ActiveTexture(TextureUnit.Texture0);
         GL.BindTexture(TextureTarget.Texture2D, handle);
         StbImage.stbi_set_flip_vertically_on_load(1);
