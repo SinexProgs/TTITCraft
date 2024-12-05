@@ -129,8 +129,6 @@ public class Player
 
         if (_inputs.Jump)
             _inputs.Jump = false;
-            
-        if (_game.KeyboardState.IsKeyPressed(Keys.R)) Position = new Vector3(8, 16, 8);
     }
 
     private void GroundCheck()

@@ -1,17 +1,25 @@
 ﻿using System.Collections.Concurrent;
-using System.Runtime.InteropServices;
 using OpenTK.Mathematics;
+using SimplexNoise;
 
 namespace TTITCraft.WorldRelated;
 
 [Serializable]
-public class World(int seed)
+public class World
 {
-    public int Seed { get; private set; } = seed;
+    public int Seed { get; private set; }
     public Dictionary<Vector2i, Chunk> Chunks { get; private set; } = new();
     public Vector3 PlayerPosition { get; private set; }
+    
+    public TestWorldGenCLI TestWorldGen { get; private set; } = new();
 
     public World() : this(Environment.TickCount) {}
+
+    public World(int seed)
+    {
+        Seed = seed;
+        Noise.Seed = seed;
+    }
 
     public BlockType GetBlock(Vector3i position) => GetBlock(position.X, position.Y, position.Z);
     public BlockType GetBlock(int x, int y, int z)

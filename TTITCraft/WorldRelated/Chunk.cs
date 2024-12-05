@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using SimplexNoise;
 using TTITCraft.Data;
 using TTITCraft.Renderers;
 using TTITCraft.Renderers.ChunkRenderer;
@@ -32,6 +33,25 @@ public class Chunk
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetBlock(Vector3i pos, BlockType block) => _blockData[pos.X, pos.Y, pos.Z] = block;
 
+    public void GenerateBlockData(Vector2i chunkIndex, bool generateMesh, TestWorldGenCLI gen)
+    {
+        Vector2i chunkPos = WorldUtils.GetChunkPosition(chunkIndex);
+        for (int x = 0; x < WorldUtils.ChunkWidth;  x++)
+        for (int z = 0; z < WorldUtils.ChunkDepth;  z++)
+        {
+            //float height = Noise.CalcPixel2D(x + chunkPos.X, z + chunkPos.Y, 0.1f);
+            float height = gen.GetNoise(x + chunkPos.X, z + chunkPos.Y);
+            int intHeight = (int)height;
+            for (int y = 0; y < WorldUtils.ChunkHeight; y++)
+            {
+                _blockData[x, y, z] = y == intHeight ? BlockType.Grass : y < intHeight ? BlockType.Dirt : BlockType.Air;
+            }
+        }
+        
+        if (generateMesh)
+            GenerateMeshData(chunkIndex);
+    }
+    
     public void GenerateMeshData(Vector2i chunkIndex)
     {
         Vector2i chunkPos = WorldUtils.GetChunkPosition(chunkIndex);
